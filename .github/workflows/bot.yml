@@ -1,0 +1,57 @@
+name: Manga Hinglish Bot
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: manga-hinglish-bot
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install system libraries for OpenCV/OCR
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libglx-mesa0
+
+      - name: Cache HuggingFace & EasyOCR models
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/huggingface/hub
+            ~/.EasyOCR
+          key: ml-models-${{ runner.os }}-opus-mt-en-hi-easyocr-en-v1
+          restore-keys: |
+            ml-models-${{ runner.os }}-
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Telegram Bot
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          AUTHORIZED_USERS: ${{ secrets.AUTHORIZED_USERS }}
+          CUSTOM_FONT_PATH: fonts/myfont.ttf
+          HF_HOME: ~/.cache/huggingface
+        run: python bot.py
+        
