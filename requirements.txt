@@ -1,0 +1,9 @@
+kurigram
+tgcrypto
+torch --index-url https://download.pytorch.org/whl/cpu
+easyocr
+opencv-python-headless
+pillow
+transformers<5.0.0
+sentencepiece
+indic-transliteration
